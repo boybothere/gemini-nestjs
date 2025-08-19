@@ -3,12 +3,27 @@ import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { ConfigModule } from '@nestjs/config';
 import { GeminiModule } from './gemini/gemini.module';
+import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
+import { APP_GUARD } from '@nestjs/core';
 
 @Module({
   imports: [ConfigModule.forRoot({
     isGlobal: true
-  }), GeminiModule],
+  }), GeminiModule,
+  ThrottlerModule.forRoot({
+    throttlers: [
+      {
+        ttl: 30000,
+        limit: 3,
+      },
+    ],
+  })],
   controllers: [AppController],
-  providers: [AppService],
+  providers: [AppService,
+    {
+      provide: APP_GUARD,
+      useClass: ThrottlerGuard
+    }
+  ],
 })
 export class AppModule { }
