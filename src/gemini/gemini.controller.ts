@@ -3,6 +3,7 @@ import { GeminiService } from './gemini.service';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { Express } from 'express';
 import { GenerateTextDto } from './dto/generate-text.dto';
+import { ChatDto } from './dto/chat.dto';
 
 @Controller('gemini')
 export class GeminiController {
@@ -26,5 +27,10 @@ export class GeminiController {
             throw new BadRequestException('A text prompt is required.');
         }
         return this.geminiService.generateTextfromImage(prompt, file.buffer, file.mimetype)
+    }
+
+    @Post('chat')
+    async continueChat(@Body() chatDto: ChatDto) {
+        return this.geminiService.rememberChat(chatDto.history, chatDto.message);
     }
 }

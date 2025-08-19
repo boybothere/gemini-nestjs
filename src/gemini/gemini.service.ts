@@ -1,4 +1,4 @@
-import { GenerativeModel, GoogleGenerativeAI } from '@google/generative-ai';
+import { Content, GenerativeModel, GoogleGenerativeAI } from '@google/generative-ai';
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 
@@ -51,6 +51,22 @@ export class GeminiService {
         } catch (err) {
             this.logger.error('Error generating text from image', err);
             throw new Error('Failed to generate text from image');
+        }
+    }
+
+    async rememberChat(history: Content[], newMessage: string): Promise<string> {
+        try {
+            this.logger.log(`Continuing chat with history. New message: ${newMessage}`)
+            const chat = this.textModel.startChat({ history })
+            const result = await chat.sendMessage(newMessage)
+            const response = result.response
+            const text = response.text()
+            this.logger.log("Text generated")
+
+            return text
+        } catch (err) {
+            this.logger.error('Error in chat session', err);
+            throw new Error('Failed to continue chat.');
         }
     }
 }
